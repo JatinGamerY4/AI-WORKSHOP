@@ -206,7 +206,7 @@
     </section>
     <section class="tool-choices">
       <button class="tool-choice" data-go="bgPage" type="button"><span class="choice-icon">✂</span><span class="choice-title">Background Remover</span><span class="choice-desc">Remove image backgrounds and export transparent PNGs.</span><span class="choice-cta">Open tool <b>→</b></span></button>
-      <button class="tool-choice audio-choice" data-go="audioPage" type="button"><span class="choice-icon">♫</span><span class="choice-title">MP3 Isolator</span><span class="choice-desc">Separate vocals and instrumental audio with an AI model.</span><span class="choice-cta">Open tool <b>→</b></span></button>
+      <button class="tool-choice audio-choice" data-go="audioPage" type="button"><span class="choice-icon">♫</span><span class="choice-title">MP3 Isolator</span><span class="choice-desc">Separate vocals and instrumental audio with an upgraded AI model.</span><span class="choice-cta">Open tool <b>→</b></span></button>
     </section>
   </main>
   <main id="bgPage" class="tool-page">
@@ -328,7 +328,18 @@
       </div>
       <div class="audio-progress" id="audioProgress" hidden><div class="progress-top"><span id="audioProgressLabel">Preparing AI model…</span><span id="audioProgressPct">0%</span></div><div class="progress-track"><div class="progress-fill" id="audioProgressFill"></div></div><p class="progress-hint" id="audioProgressHint">First use downloads the model (around 30 MB); later runs may reuse the browser cache.</p></div>
       <div class="error-box" id="audioError"></div>
-      <section id="audioResults" class="audio-results" hidden><div class="result-heading"><h2>Your separated tracks</h2><span class="success-tag">AI separation complete</span></div><div id="trackList" class="track-list"></div><p class="download-note">Separated audio is exported as WAV to preserve the model's generated audio without an extra lossy MP3 encode.</p></section>
+      <section id="audioResults" class="audio-results" hidden>
+        <div class="result-heading"><h2>Your separated tracks</h2><span class="success-tag">AI separation complete</span></div>
+        <div class="transport-panel">
+          <button type="button" class="master-play" id="masterPlay" aria-label="Play all separated tracks">▶ <span>Play all</span></button>
+          <div class="transport-timeline">
+            <div class="transport-times"><span id="playCurrent">00:00</span><span id="playDuration">00:00</span></div>
+            <input id="masterSeek" class="master-seek" type="range" min="0" max="1000" value="0" aria-label="Seek all tracks">
+          </div>
+        </div>
+        <div id="trackList" class="track-list"></div>
+        <p class="download-note">Use the shared Play button to hear every stem in sync. Click any waveform or move the timeline to seek all tracks together. Each stem has its own volume control and WAV download.</p>
+      </section>
     </section>
   </main>
 
@@ -340,8 +351,8 @@
     .tool-choice{min-height:245px;text-align:left;padding:28px;border:1px solid #e6e5f1;border-radius:24px;background:rgba(255,255,255,.9);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;transition:.2s}
     .tool-choice:hover{transform:translateY(-4px);border-color:#b9b2ff;box-shadow:0 24px 60px rgba(65,55,150,.14)}.choice-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#eeecff;color:var(--purple);font-size:28px;margin-bottom:22px}.audio-choice .choice-icon{background:#e7f8f5;color:#159b82}
     .choice-title{font-size:21px;font-weight:850;letter-spacing:-.5px}.choice-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-top:9px;max-width:290px}.choice-cta{margin-top:auto;padding-top:22px;color:var(--purple);font-size:13px;font-weight:850}.choice-cta b{margin-left:6px}
-    .back-home{border:1px solid #e6e5f1;background:#fff;color:#62637a;padding:10px 14px;border-radius:11px;font-weight:750;font-size:12px;margin:0 0 18px}.mode-wrap{margin-top:24px}.mode-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line);border-radius:15px;margin-top:10px;cursor:pointer;background:#fff}.mode-card:has(input:checked){border-color:#9187ff;background:#faf9ff;box-shadow:0 0 0 2px #eeecff}.mode-card input{accent-color:var(--purple);width:17px;height:17px}.mode-card span:nth-child(2){flex:1}.mode-card b,.mode-card small{display:block}.mode-card b{font-size:13px}.mode-card small{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.mode-tag{font-size:10px;font-weight:850;color:#7770d9;background:#eeecff;border-radius:99px;padding:6px 9px;white-space:nowrap}.mode-unavailable{opacity:.68}.mode-note{font-size:11px;line-height:1.6;color:#8a6b36;background:#fff9ed;border:1px solid #f4e6c8;padding:11px 13px;border-radius:11px;margin:13px 0 0}.audio-thumb{font-size:28px;color:var(--purple)}.audio-progress{margin-top:20px;padding:17px;border:1px solid #e9e7ff;border-radius:15px;background:#faf9ff}.audio-progress .progress-hint{font-size:11px;color:#9293a4}.audio-results{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}.track-list{display:grid;gap:13px}.track-card{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff}.track-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.track-title{font-size:13px;font-weight:850}.track-download{font-size:11px;font-weight:800;color:var(--purple);text-decoration:none}.track-card audio{width:100%;height:38px}.wave{width:100%;height:48px;display:block;background:#faf9ff;border-radius:8px;margin:10px 0}.track-meta{font-size:10px;color:#9697a8;margin-top:8px}
-    @media(max-width:650px){.tool-choices{grid-template-columns:1fr}.tool-choice{min-height:210px;padding:22px}.mode-card{align-items:flex-start}.mode-tag{font-size:9px}}
+    .back-home{border:1px solid #e6e5f1;background:#fff;color:#62637a;padding:10px 14px;border-radius:11px;font-weight:750;font-size:12px;margin:0 0 18px}.mode-wrap{margin-top:24px}.mode-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line);border-radius:15px;margin-top:10px;cursor:pointer;background:#fff}.mode-card:has(input:checked){border-color:#9187ff;background:#faf9ff;box-shadow:0 0 0 2px #eeecff}.mode-card input{accent-color:var(--purple);width:17px;height:17px}.mode-card span:nth-child(2){flex:1}.mode-card b,.mode-card small{display:block}.mode-card b{font-size:13px}.mode-card small{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.mode-tag{font-size:10px;font-weight:850;color:#7770d9;background:#eeecff;border-radius:99px;padding:6px 9px;white-space:nowrap}.mode-unavailable{opacity:.68}.mode-note{font-size:11px;line-height:1.6;color:#8a6b36;background:#fff9ed;border:1px solid #f4e6c8;padding:11px 13px;border-radius:11px;margin:13px 0 0}.audio-thumb{font-size:28px;color:var(--purple)}.audio-progress{margin-top:20px;padding:17px;border:1px solid #e9e7ff;border-radius:15px;background:#faf9ff}.audio-progress .progress-hint{font-size:11px;color:#9293a4}.audio-results{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}.track-list{display:grid;gap:13px}.track-card{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff;min-width:0}.track-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.track-title{font-size:13px;font-weight:850}.track-download{font-size:11px;font-weight:800;color:var(--purple);text-decoration:none;white-space:nowrap}.wave-wrap{height:68px;position:relative;overflow:hidden;border-radius:10px;background:#faf9ff;cursor:pointer;touch-action:pan-y;outline-offset:3px}.wave{width:100%;height:68px;display:block}.wave-cursor{position:absolute;top:0;bottom:0;left:0;width:2px;background:#29234f;box-shadow:0 0 0 1px rgba(255,255,255,.65);pointer-events:none;will-change:left}.track-controls{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:12px}.track-volume{display:flex;align-items:center;gap:9px;min-width:180px;flex:1;max-width:330px}.track-volume label{font-size:10px;color:#77798d;font-weight:750;white-space:nowrap}.track-volume input{width:100%;accent-color:var(--purple);cursor:pointer}.volume-value{font-size:10px;color:#85869a;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}.track-meta{font-size:10px;color:#9697a8;margin-top:7px}.transport-panel{display:flex;align-items:center;gap:17px;padding:15px;border:1px solid #e8e6fb;background:#faf9ff;border-radius:16px;margin:16px 0}.master-play{border:0;background:linear-gradient(135deg,#7568ff,#5748e8);color:#fff;border-radius:12px;min-height:43px;padding:0 17px;font-size:12px;font-weight:850;box-shadow:0 8px 18px rgba(101,88,245,.18);white-space:nowrap}.transport-timeline{flex:1;min-width:0}.transport-times{display:flex;justify-content:space-between;color:#77798d;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;margin-bottom:7px}.master-seek{width:100%;accent-color:var(--purple);cursor:pointer}.audio-progress .progress-hint{font-size:11px;color:#9293a4}
+    @media(max-width:650px){.tool-choices{grid-template-columns:1fr}.tool-choice{min-height:210px;padding:22px}.mode-card{align-items:flex-start}.mode-tag{font-size:9px}.transport-panel{align-items:stretch;flex-direction:column;gap:12px}.master-play{width:100%}.track-controls{align-items:flex-start;flex-direction:column}.track-volume{max-width:none;width:100%}.track-top{align-items:flex-start}.wave-wrap,.wave{height:60px}}
   </style>
 
   <footer>Cutout AI runs in a modern browser. Results depend on the image and may need manual touch-up for very fine details, transparent objects or complex backgrounds.</footer>
@@ -615,24 +626,448 @@
   </script>
 
 <script type="module">
-const byId=id=>document.getElementById(id);
-function showPage(id){document.querySelectorAll('.tool-page').forEach(p=>p.hidden=true);byId(id).hidden=false;window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+(id==='homePage'?'home':id==='bgPage'?'background-remover':'mp3-isolator'));}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
-const audioInput=byId('audioInput'), audioDrop=byId('audioDrop'), audioChoose=byId('audioChoose');let audioFile=null,audioUrl=null,stemUrls=[];
-const fmt=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
-function audioErr(t){const e=byId('audioError');e.textContent=t;e.classList.add('visible');}
-function clearAudioErr(){const e=byId('audioError');e.textContent='';e.classList.remove('visible');}
-function resetAudio(){stemUrls.forEach(u=>URL.revokeObjectURL(u));stemUrls=[];if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;audioFile=null;byId('audioSelected').classList.remove('visible');audioDrop.classList.add('visible');byId('audioModeWrap').hidden=true;byId('audioResults').hidden=true;byId('audioProgress').hidden=true;clearAudioErr();audioInput.value='';}
-function pickAudio(f){if(!f)return;clearAudioErr();if(!f.type.startsWith('audio/')&&!/\.(mp3|wav|flac|m4a|ogg)$/i.test(f.name)){audioErr('Please choose an MP3, WAV, FLAC, M4A or OGG audio file.');return;}if(f.size>250*1024*1024){audioErr('This file is over 250 MB. Please choose a smaller audio file.');return;}resetAudio();audioFile=f;audioUrl=URL.createObjectURL(f);byId('audioName').textContent=f.name;byId('audioDetails').textContent=fmt(f.size)+' · '+(f.type||'Audio file');byId('audioSelected').classList.add('visible');audioDrop.classList.remove('visible');byId('audioModeWrap').hidden=false;}
-audioChoose.addEventListener('click',e=>{e.stopPropagation();audioInput.click()});audioDrop.addEventListener('click',()=>audioInput.click());audioDrop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();audioInput.click()}});audioInput.addEventListener('change',e=>pickAudio(e.target.files?.[0]));byId('audioRemove').addEventListener('click',resetAudio);
-['dragenter','dragover'].forEach(ev=>audioDrop.addEventListener(ev,e=>{e.preventDefault();audioDrop.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>audioDrop.addEventListener(ev,e=>{e.preventDefault();audioDrop.classList.remove('dragover')}));audioDrop.addEventListener('drop',e=>pickAudio(e.dataTransfer.files?.[0]));
-function drawWave(canvas,buffer){const c=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.clearRect(0,0,w,h);const data=buffer.getChannelData(0),step=Math.max(1,Math.floor(data.length/w));c.fillStyle='#7568ff';for(let x=0;x<w;x++){let max=0;for(let j=0;j<step;j++)max=Math.max(max,Math.abs(data[x*step+j]||0));const bar=Math.max(2,max*h*.82);c.fillRect(x,h/2-bar/2,Math.max(1,devicePixelRatio),bar)}}
-function wavBlob(buffer){const channels=buffer.numberOfChannels,rate=buffer.sampleRate,length=buffer.length*channels*2+44,ab=new ArrayBuffer(length),v=new DataView(ab);let o=0;const str=s=>{for(let i=0;i<s.length;i++)v.setUint8(o++,s.charCodeAt(i))};str('RIFF');v.setUint32(o,length-8,true);o+=4;str('WAVE');str('fmt ');v.setUint32(o,16,true);o+=4;v.setUint16(o,1,true);o+=2;v.setUint16(o,channels,true);o+=2;v.setUint32(o,rate,true);o+=4;v.setUint32(o,rate*channels*2,true);o+=4;v.setUint16(o,channels*2,true);o+=2;v.setUint16(o,16,true);o+=2;str('data');v.setUint32(o,length-o-4,true);o+=4;const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));for(let i=0;i<buffer.length;i++)for(let ch=0;ch<channels;ch++){let x=Math.max(-1,Math.min(1,data[ch][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}
-byId('audioIsolate').addEventListener('click',async()=>{if(!audioFile)return;clearAudioErr();if(document.querySelector('input[name="audioMode"]:checked').value==='four'){audioErr('Four-stem mode is not available in this single-file version yet. It needs the larger HTDemucs model and its dedicated ONNX inference runtime. The two-stem AI mode is ready to use.');return;}const btn=byId('audioIsolate'),panel=byId('audioProgress'),fill=byId('audioProgressFill'),pct=byId('audioProgressPct'),label=byId('audioProgressLabel'),hint=byId('audioProgressHint');btn.disabled=true;panel.hidden=false;byId('audioResults').hidden=true;const prog=(n,t,h)=>{fill.style.width=n+'%';pct.textContent=n+'%';label.textContent=t;if(h)hint.textContent=h};
-try{prog(5,'Loading audio AI engine…','The first run downloads and caches the separation model. Keep this tab open.');const lib=await import('https://esm.sh/web-audio-separation@0.1.0?bundle');if(!lib.createSeparator)throw new Error('Audio AI library did not initialize.');prog(18,'Preparing vocal separation model…');const sep=lib.createSeparator('UVR_MDXNET_KARA_2',{mdx:{executionProviders:['webgpu','wasm']}});await sep.loadModel();prog(55,'AI is separating vocals and music…','Processing time depends on song length and your device.');const urls=await sep.separate(audioUrl);if(!urls||urls.length<2)throw new Error('The AI did not return both separated tracks.');prog(82,'Preparing audio previews…');const names=urls.length===2?['Instrumental / Music','Vocals']:urls.map((_,i)=>'Separated track '+(i+1));const list=byId('trackList');list.innerHTML='';for(let i=0;i<urls.length;i++){let url=urls[i];stemUrls.push(url);const res=await fetch(url);const blob=await res.blob();const card=document.createElement('div');card.className='track-card';const top=document.createElement('div');top.className='track-top';const title=document.createElement('span');title.className='track-title';title.textContent=names[i];const a=document.createElement('a');a.className='track-download';a.href=URL.createObjectURL(blob);a.download=(audioFile.name.replace(/\.[^.]+$/,'')+'-'+names[i].toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.wav');a.textContent='↓ Download WAV';top.append(title,a);const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=a.href;const canvas=document.createElement('canvas');canvas.className='wave';const meta=document.createElement('div');meta.className='track-meta';meta.textContent='AI-separated audio · '+fmt(blob.size);card.append(top,player,canvas,meta);list.append(card);try{const ctx=new AudioContext();const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());drawWave(canvas,decoded);await ctx.close()}catch(e){canvas.style.display='none'}}prog(100,'Separation complete!','Listen to each stem, seek through the track, or download the WAV files.');byId('audioResults').hidden=false;byId('audioResults').scrollIntoView({behavior:'smooth',block:'start'});
-}catch(err){console.error(err);audioErr('Audio separation failed: '+(err?.message||String(err))+' Try Chrome or Edge, check your internet connection, and use a shorter track if your device runs low on memory.');}finally{btn.disabled=false;}});
-window.addEventListener('beforeunload',()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);stemUrls.forEach(u=>URL.revokeObjectURL(u))});
-if(location.hash==='#mp3-isolator')showPage('audioPage');else if(location.hash==='#background-remover')showPage('bgPage');else showPage('homePage');
+const byId = id => document.getElementById(id);
+function showPage(id) {
+  document.querySelectorAll('.tool-page').forEach(page => { page.hidden = true; });
+  byId(id).hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#' + (id === 'homePage' ? 'home' : id === 'bgPage' ? 'background-remover' : 'mp3-isolator'));
+}
+document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.go)));
+const audioInput = byId('audioInput');
+const audioDrop = byId('audioDrop');
+const audioChoose = byId('audioChoose');
+let audioFile = null;
+let audioUrl = null;
+let stemUrls = [];
+let downloadUrls = [];
+let audioContext = null;
+let decodedTracks = [];
+let gainNodes = [];
+let sourceNodes = [];
+let playing = false;
+let playhead = 0;
+let playStartedAt = 0;
+let playStartedOffset = 0;
+let animationFrame = 0;
+let totalDuration = 0;
+
+const fmt = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+const timeFmt = seconds => {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+function audioErr(message) {
+  const box = byId('audioError');
+  box.textContent = message;
+  box.classList.add('visible');
+}
+function clearAudioErr() {
+  const box = byId('audioError');
+  box.textContent = '';
+  box.classList.remove('visible');
+}
+function updateTransportUI() {
+  const current = playing && audioContext
+    ? Math.min(totalDuration, playStartedOffset + audioContext.currentTime - playStartedAt)
+    : playhead;
+  byId('playCurrent').textContent = timeFmt(current);
+  byId('playDuration').textContent = timeFmt(totalDuration);
+  byId('masterSeek').value = String(totalDuration ? Math.round(current / totalDuration * 1000) : 0);
+  document.querySelectorAll('.wave-cursor').forEach(cursor => {
+    cursor.style.left = `${totalDuration ? current / totalDuration * 100 : 0}%`;
+  });
+}
+function tickPlayback() {
+  if (!playing) return;
+  playhead = Math.min(totalDuration, playStartedOffset + audioContext.currentTime - playStartedAt);
+  updateTransportUI();
+  if (playhead >= totalDuration) {
+    stopAll(false);
+    playhead = 0;
+    updateTransportUI();
+    return;
+  }
+  animationFrame = requestAnimationFrame(tickPlayback);
+}
+function stopSourceNodes() {
+  for (const source of sourceNodes) {
+    try { source.stop(); } catch (_) {}
+    try { source.disconnect(); } catch (_) {}
+  }
+  sourceNodes = [];
+}
+function stopAll(rememberPosition = true) {
+  if (rememberPosition && playing && audioContext) {
+    playhead = Math.min(totalDuration, playStartedOffset + audioContext.currentTime - playStartedAt);
+  }
+  playing = false;
+  cancelAnimationFrame(animationFrame);
+  stopSourceNodes();
+  const button = byId('masterPlay');
+  button.innerHTML = '▶ <span>Play all</span>';
+  button.setAttribute('aria-label', 'Play all separated tracks');
+  updateTransportUI();
+}
+async function playAll() {
+  if (!decodedTracks.length || !totalDuration) return;
+  if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  await audioContext.resume();
+  if (playhead >= totalDuration - 0.03) playhead = 0;
+  stopSourceNodes();
+  gainNodes.forEach(gain => { try { gain.disconnect(); } catch (_) {} });
+  gainNodes = decodedTracks.map((track, index) => {
+    const gain = audioContext.createGain();
+    gain.gain.value = track.volume;
+    gain.connect(audioContext.destination);
+    return gain;
+  });
+  sourceNodes = decodedTracks.map((track, index) => {
+    const source = audioContext.createBufferSource();
+    source.buffer = track.buffer;
+    source.connect(gainNodes[index]);
+    source.start(0, playhead);
+    return source;
+  });
+  playing = true;
+  playStartedOffset = playhead;
+  playStartedAt = audioContext.currentTime;
+  byId('masterPlay').innerHTML = 'Ⅱ <span>Pause all</span>';
+  byId('masterPlay').setAttribute('aria-label', 'Pause all separated tracks');
+  cancelAnimationFrame(animationFrame);
+  animationFrame = requestAnimationFrame(tickPlayback);
+}
+async function seekAll(seconds, resume = playing) {
+  if (playing) stopAll(false);
+  playhead = Math.max(0, Math.min(totalDuration, seconds));
+  updateTransportUI();
+  if (resume) await playAll();
+}
+byId('masterPlay').addEventListener('click', async () => {
+  try {
+    if (playing) stopAll(true);
+    else await playAll();
+  } catch (error) {
+    console.error(error);
+    audioErr('Playback could not start. Please check that your browser supports audio playback.');
+  }
+});
+let resumeAfterSeek = false;
+byId('masterSeek').addEventListener('pointerdown', () => {
+  resumeAfterSeek = playing;
+  if (playing) stopAll(true);
+});
+byId('masterSeek').addEventListener('keydown', event => {
+  if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
+    resumeAfterSeek = playing;
+    if (playing) stopAll(true);
+  }
+});
+byId('masterSeek').addEventListener('input', () => {
+  const target = Number(byId('masterSeek').value) / 1000 * totalDuration;
+  byId('playCurrent').textContent = timeFmt(target);
+  document.querySelectorAll('.wave-cursor').forEach(cursor => cursor.style.left = `${totalDuration ? target / totalDuration * 100 : 0}%`);
+});
+byId('masterSeek').addEventListener('change', () => {
+  const target = Number(byId('masterSeek').value) / 1000 * totalDuration;
+  const shouldResume = resumeAfterSeek || playing;
+  seekAll(target, shouldResume).catch(console.error);
+  resumeAfterSeek = false;
+});
+
+function resetPlayback() {
+  stopAll(false);
+  decodedTracks = [];
+  gainNodes = [];
+  playhead = 0;
+  totalDuration = 0;
+  if (audioContext) {
+    audioContext.close().catch(() => {});
+    audioContext = null;
+  }
+  updateTransportUI();
+}
+function resetAudio() {
+  resetPlayback();
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  downloadUrls.forEach(url => URL.revokeObjectURL(url));
+  stemUrls = [];
+  downloadUrls = [];
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = null;
+  audioFile = null;
+  byId('audioSelected').classList.remove('visible');
+  audioDrop.classList.add('visible');
+  byId('audioModeWrap').hidden = true;
+  byId('audioResults').hidden = true;
+  byId('audioProgress').hidden = true;
+  byId('trackList').innerHTML = '';
+  clearAudioErr();
+  audioInput.value = '';
+}
+function pickAudio(file) {
+  if (!file) return;
+  clearAudioErr();
+  if (!file.type.startsWith('audio/') && !/\.(mp3|wav|flac|m4a|ogg)$/i.test(file.name)) {
+    audioErr('Please choose an MP3, WAV, FLAC, M4A or OGG audio file.');
+    return;
+  }
+  if (file.size > 250 * 1024 * 1024) {
+    audioErr('This file is over 250 MB. Please choose a smaller audio file.');
+    return;
+  }
+  resetAudio();
+  audioFile = file;
+  audioUrl = URL.createObjectURL(file);
+  byId('audioName').textContent = file.name;
+  byId('audioDetails').textContent = `${fmt(file.size)} · ${file.type || 'Audio file'}`;
+  byId('audioSelected').classList.add('visible');
+  audioDrop.classList.remove('visible');
+  byId('audioModeWrap').hidden = false;
+}
+audioChoose.addEventListener('click', event => { event.stopPropagation(); audioInput.click(); });
+audioDrop.addEventListener('click', () => audioInput.click());
+audioDrop.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); audioInput.click(); }
+});
+audioInput.addEventListener('change', event => pickAudio(event.target.files?.[0]));
+byId('audioRemove').addEventListener('click', resetAudio);
+['dragenter', 'dragover'].forEach(type => audioDrop.addEventListener(type, event => {
+  event.preventDefault(); audioDrop.classList.add('dragover');
+}));
+['dragleave', 'drop'].forEach(type => audioDrop.addEventListener(type, event => {
+  event.preventDefault(); audioDrop.classList.remove('dragover');
+}));
+audioDrop.addEventListener('drop', event => pickAudio(event.dataTransfer.files?.[0]));
+
+function drawWave(canvas, buffer) {
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
+  const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, width, height);
+  const left = buffer.getChannelData(0);
+  const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+  const samplesPerBar = Math.max(1, Math.floor(buffer.length / width));
+  const middle = height / 2;
+  context.fillStyle = '#8176f7';
+  for (let x = 0; x < width; x++) {
+    const start = x * samplesPerBar;
+    const end = Math.min(left.length, start + samplesPerBar);
+    let peak = 0;
+    for (let i = start; i < end; i += 2) {
+      peak = Math.max(peak, Math.abs(left[i] || 0), Math.abs(right[i] || 0));
+    }
+    const barHeight = Math.max(2 * ratio, peak * height * .82);
+    context.fillRect(x, middle - barHeight / 2, Math.max(1, ratio), barHeight);
+  }
+}
+function makeTrackCard(track, index, fileBase) {
+  const card = document.createElement('article');
+  card.className = 'track-card';
+  const top = document.createElement('div');
+  top.className = 'track-top';
+  const title = document.createElement('span');
+  title.className = 'track-title';
+  title.textContent = track.name;
+  const download = document.createElement('a');
+  download.className = 'track-download';
+  download.href = track.url;
+  download.download = `${fileBase}-${track.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  download.textContent = '↓ Download WAV';
+  top.append(title, download);
+
+  const waveWrap = document.createElement('div');
+  waveWrap.className = 'wave-wrap';
+  waveWrap.tabIndex = 0;
+  waveWrap.setAttribute('role', 'slider');
+  waveWrap.setAttribute('aria-label', `Seek ${track.name} (moves all tracks together)`);
+  waveWrap.setAttribute('aria-valuemin', '0');
+  waveWrap.setAttribute('aria-valuemax', String(Math.round(totalDuration)));
+  waveWrap.setAttribute('aria-valuenow', '0');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'wave';
+  const cursor = document.createElement('div');
+  cursor.className = 'wave-cursor';
+  waveWrap.append(canvas, cursor);
+  const seekFromPointer = event => {
+    const rect = waveWrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    seekAll(ratio * totalDuration, playing).catch(console.error);
+  };
+  waveWrap.addEventListener('click', seekFromPointer);
+  waveWrap.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      seekAll(playhead + (event.key === 'ArrowRight' ? 5 : -5), playing).catch(console.error);
+    }
+    if (event.key === 'Home') seekAll(0, playing).catch(console.error);
+    if (event.key === 'End') seekAll(totalDuration, playing).catch(console.error);
+  });
+
+  const controls = document.createElement('div');
+  controls.className = 'track-controls';
+  const volume = document.createElement('div');
+  volume.className = 'track-volume';
+  const volumeLabel = document.createElement('label');
+  volumeLabel.textContent = 'Volume';
+  const slider = document.createElement('input');
+  slider.type = 'range'; slider.min = '0'; slider.max = '150'; slider.value = '100';
+  slider.setAttribute('aria-label', `${track.name} volume`);
+  const value = document.createElement('span');
+  value.className = 'volume-value'; value.textContent = '100%';
+  slider.addEventListener('input', () => {
+    track.volume = Number(slider.value) / 100;
+    value.textContent = `${slider.value}%`;
+    if (gainNodes[index]) gainNodes[index].gain.setTargetAtTime(track.volume, audioContext.currentTime, .015);
+  });
+  volume.append(volumeLabel, slider, value);
+  const meta = document.createElement('div');
+  meta.className = 'track-meta';
+  meta.textContent = `AI-separated · ${fmt(track.blob.size)} · ${track.buffer.sampleRate.toLocaleString()} Hz`;
+  controls.append(volume);
+  card.append(top, waveWrap, controls, meta);
+  return card;
+}
+
+byId('audioIsolate').addEventListener('click', async () => {
+  if (!audioFile) return;
+  clearAudioErr();
+  if (document.querySelector('input[name="audioMode"]:checked').value === 'four') {
+    audioErr('Four-stem mode is not enabled in this version. The current AI engine provides two-stem vocal and instrumental separation.');
+    return;
+  }
+  const button = byId('audioIsolate');
+  const panel = byId('audioProgress');
+  const fill = byId('audioProgressFill');
+  const percent = byId('audioProgressPct');
+  const label = byId('audioProgressLabel');
+  const hint = byId('audioProgressHint');
+  button.disabled = true;
+  panel.hidden = false;
+  byId('audioResults').hidden = true;
+  resetPlayback();
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  downloadUrls.forEach(url => URL.revokeObjectURL(url));
+  stemUrls = [];
+  downloadUrls = [];
+  byId('trackList').innerHTML = '';
+  const startedAt = performance.now();
+  const progress = (amount, title, detail) => {
+    const bounded = Math.max(0, Math.min(100, Math.round(amount)));
+    fill.style.width = `${bounded}%`;
+    percent.textContent = `${bounded}%`;
+    label.textContent = title;
+    if (detail) hint.textContent = detail;
+  };
+  try {
+    progress(3, 'Starting audio AI…', 'Checking browser GPU support and loading the model runtime.');
+    const lib = await import('https://esm.sh/web-audio-separation@0.3.1?bundle');
+    if (!lib.createSeparator) throw new Error('Audio AI library did not initialize.');
+
+    let hasWebGPU = false;
+    let adapterInfo = {};
+    try {
+      if (navigator.gpu) {
+        const adapter = await navigator.gpu.requestAdapter();
+        hasWebGPU = Boolean(adapter);
+        adapterInfo = adapter?.info || (adapter?.requestAdapterInfo ? await adapter.requestAdapterInfo() : {});
+      }
+    } catch (gpuError) {
+      console.warn('WebGPU detection failed; the AI engine will use its CPU fallback.', gpuError);
+    }
+    const gpuVendor = String(adapterInfo.vendor || '').toLowerCase();
+    const isAppleSilicon = /apple/.test(gpuVendor) || /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const batchSize = hasWebGPU && !isAppleSilicon ? 2 : 1;
+    const computeHint = hasWebGPU
+      ? `GPU acceleration enabled${batchSize > 1 ? ' with tuned GPU batching' : ''}.`
+      : 'WebGPU is unavailable in this browser, so the AI will use the slower CPU fallback.';
+
+    progress(8, 'Preparing the high-accuracy vocal model…', `${computeHint} The upgraded model is cached after its first download.`);
+    const separator = lib.createSeparator('Kim_Vocal_2', {
+      common: {
+        logLevel: 'error',
+        onProgress: state => {
+          if (!state) return;
+          if (state.stage === 'loading-model') {
+            progress(8 + (state.fraction || 0) * 18, 'Loading vocal separation model…', computeHint);
+          } else if (state.stage === 'demixing') {
+            const fraction = state.fraction || 0;
+            const chunkText = state.totalChunks
+              ? `Processing audio chunk ${state.chunk || 0} of ${state.totalChunks}.`
+              : 'AI is separating vocals from instruments.';
+            progress(28 + fraction * 63, 'AI separation in progress…', `${chunkText} Keep this tab open.`);
+          } else if (state.stage === 'writing-output') {
+            progress(92 + (state.fraction || 0) * 6, 'Finishing separated tracks…', 'Preparing the two WAV files for playback and download.');
+          }
+        }
+      },
+      mdx: {
+        segmentSize: 256,
+        overlap: 0.12,
+        batchSize,
+        hopLength: 1024,
+        executionProviders: ['webgpu', 'wasm']
+      }
+    });
+
+    await separator.loadModel();
+    progress(28, 'Model ready. Separating your audio…', `${computeHint} This step depends on the audio length and your GPU/CPU.`);
+    const urls = await separator.separate(audioUrl);
+    if (!urls || urls.length < 2) throw new Error('The AI did not return both separated tracks.');
+    stemUrls.push(...urls);
+    progress(93, 'Preparing synchronized previews…', 'Decoding both output tracks and drawing their waveforms.');
+
+    const labels = ['Instrumental / Music', 'Vocals'];
+    const list = byId('trackList');
+    list.innerHTML = '';
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    decodedTracks = [];
+    const baseName = audioFile.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'audio';
+    for (let index = 0; index < 2; index++) {
+      const response = await fetch(urls[index]);
+      if (!response.ok) throw new Error('Could not read one of the separated audio tracks.');
+      const blob = await response.blob();
+      const buffer = await audioContext.decodeAudioData(await blob.arrayBuffer());
+      const downloadUrl = URL.createObjectURL(blob);
+      downloadUrls.push(downloadUrl);
+      decodedTracks.push({ name: labels[index], blob, buffer, url: downloadUrl, volume: 1 });
+    }
+    totalDuration = Math.max(...decodedTracks.map(track => track.buffer.duration));
+    playhead = 0;
+    decodedTracks.forEach((track, index) => {
+      const card = makeTrackCard(track, index, baseName);
+      list.append(card);
+      drawWave(card.querySelector('canvas.wave'), track.buffer);
+    });
+    updateTransportUI();
+    progress(100, 'Separation complete!', `Finished in ${((performance.now() - startedAt) / 1000).toFixed(1)} seconds. Press Play all to hear the synchronized tracks.`);
+    byId('audioResults').hidden = false;
+    byId('audioResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (error) {
+    console.error('Audio separation error:', error);
+    audioErr('Audio separation failed: ' + (error?.message || String(error)) + ' Try Chrome or Edge, check your internet connection, and make sure WebGPU is enabled.');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.track-card .wave').forEach((canvas, index) => {
+    if (decodedTracks[index]) drawWave(canvas, decodedTracks[index].buffer);
+  });
+});
+window.addEventListener('beforeunload', () => {
+  stopAll(false);
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  downloadUrls.forEach(url => URL.revokeObjectURL(url));
+});
+if (location.hash === '#mp3-isolator') showPage('audioPage');
+else if (location.hash === '#background-remover') showPage('bgPage');
+else showPage('homePage');
 </script>
 
   <style>
