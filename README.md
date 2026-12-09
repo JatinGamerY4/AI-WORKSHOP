@@ -328,7 +328,21 @@
       </div>
       <div class="audio-progress" id="audioProgress" hidden><div class="progress-top"><span id="audioProgressLabel">Preparing AI model…</span><span id="audioProgressPct">0%</span></div><div class="progress-track"><div class="progress-fill" id="audioProgressFill"></div></div><p class="progress-hint" id="audioProgressHint">First use downloads the model (around 30 MB); later runs may reuse the browser cache.</p></div>
       <div class="error-box" id="audioError"></div>
-      <section id="audioResults" class="audio-results" hidden><div class="result-heading"><h2>Your separated tracks</h2><span class="success-tag">AI separation complete</span></div><div id="trackList" class="track-list"></div><p class="download-note">Separated audio is exported as WAV to preserve the model's generated audio without an extra lossy MP3 encode.</p></section>
+      <section id="audioResults" class="audio-results" hidden>
+        <div class="result-heading"><h2>Your separated tracks</h2><span class="success-tag">AI separation complete</span></div>
+        <div class="mixer-panel" aria-label="Synchronized audio mixer">
+          <div id="trackList" class="track-list"></div>
+          <div class="master-transport" aria-label="Synchronized audio controls">
+            <button type="button" class="master-play" id="masterPlay" aria-label="Play both tracks"><span class="play-symbol">▶</span><span class="play-label">Play</span></button>
+            <div class="master-timeline">
+              <div class="master-times"><span id="masterCurrent">00:00</span><span id="masterDuration">00:00</span></div>
+              <input id="masterSeek" class="master-seek" type="range" min="0" max="1000" value="0" aria-label="Seek both audio tracks">
+            </div>
+            <span class="sync-chip">● SYNCED</span>
+          </div>
+        </div>
+        <p class="download-note">Hover over either waveform to move the shared playhead across both tracks. Click or drag to play both from that exact position. Adjust each track's volume independently. Press Space to play or pause.</p>
+      </section>
     </section>
   </main>
 
@@ -342,9 +356,69 @@
     .choice-title{font-size:21px;font-weight:850;letter-spacing:-.5px}.choice-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-top:9px;max-width:290px}.choice-cta{margin-top:auto;padding-top:22px;color:var(--purple);font-size:13px;font-weight:850}.choice-cta b{margin-left:6px}
     .back-home{border:1px solid #e6e5f1;background:#fff;color:#62637a;padding:10px 14px;border-radius:11px;font-weight:750;font-size:12px;margin:0 0 18px}.mode-wrap{margin-top:24px}.mode-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line);border-radius:15px;margin-top:10px;cursor:pointer;background:#fff}.mode-card:has(input:checked){border-color:#9187ff;background:#faf9ff;box-shadow:0 0 0 2px #eeecff}.mode-card input{accent-color:var(--purple);width:17px;height:17px}.mode-card span:nth-child(2){flex:1}.mode-card b,.mode-card small{display:block}.mode-card b{font-size:13px}.mode-card small{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.mode-tag{font-size:10px;font-weight:850;color:#7770d9;background:#eeecff;border-radius:99px;padding:6px 9px;white-space:nowrap}.mode-unavailable{opacity:.68}.mode-note{font-size:11px;line-height:1.6;color:#8a6b36;background:#fff9ed;border:1px solid #f4e6c8;padding:11px 13px;border-radius:11px;margin:13px 0 0}.audio-thumb{font-size:28px;color:var(--purple)}.audio-progress{margin-top:20px;padding:17px;border:1px solid #e9e7ff;border-radius:15px;background:#faf9ff}.audio-progress .progress-hint{font-size:11px;color:#9293a4}.audio-results{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}.track-list{display:grid;gap:13px}.track-card{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff}.track-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.track-title{font-size:13px;font-weight:850}.track-download{font-size:11px;font-weight:800;color:var(--purple);text-decoration:none}.track-card audio{width:100%;height:38px}.wave{width:100%;height:48px;display:block;background:#faf9ff;border-radius:8px;margin:10px 0}.track-meta{font-size:10px;color:#9697a8;margin-top:8px}
     @media(max-width:650px){.tool-choices{grid-template-columns:1fr}.tool-choice{min-height:210px;padding:22px}.mode-card{align-items:flex-start}.mode-tag{font-size:9px}}
+
+    /* Dark synchronized stem mixer inspired by the supplied reference video */
+    .audio-results{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+    .mixer-panel{overflow:hidden;border:1px solid #292633;border-radius:13px;background:#17151d;box-shadow:0 16px 38px rgba(15,13,24,.18)}
+    .track-list{display:grid;gap:0;background:#17151d}
+    .track-card{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;align-items:stretch;min-width:0;min-height:88px;padding:0 16px 0 0;border:0;border-bottom:1px solid #292633;border-radius:0;background:#17151d}
+    .track-side{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 82px;align-items:center;gap:5px;min-width:0;padding:10px 8px 10px 15px;background:#1c1a24}
+    .track-main{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+    .track-top{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;min-width:0;margin:0;padding:0;background:transparent}
+    .track-title{font-size:13px;font-weight:750;letter-spacing:.1px;color:#f3f1fa;line-height:1.2}
+    .track-download{justify-self:start;font-size:9px;font-weight:800;color:#a9a2d9;text-decoration:none;white-space:nowrap}
+    .track-download:hover{color:#fff;text-decoration:underline}
+    .track-volume{display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0;min-width:0}
+    .volume-fader{width:54px;height:22px;flex:0 0 54px;position:relative;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none;cursor:ew-resize;pointer-events:auto}
+    .volume-fader:focus-visible{border-radius:5px;box-shadow:0 0 0 2px #a69dff}
+    .fader-rail{position:relative;width:56px;height:4px;border-radius:99px;background:#777383;box-shadow:none}
+    .fader-fill{position:absolute;left:0;top:0;bottom:0;width:66.6667%;height:100%;border-radius:99px;background:#d8d4ed}
+    .fader-knob{position:absolute;top:50%;left:66.6667%;bottom:auto;width:10px;height:19px;border:1px solid #c9c6d4;border-radius:2px;background:#f6f5fb;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
+    .volume-readout{width:25px;flex:0 0 25px;color:#aaa6b8;font-size:8px;text-align:right;font-variant-numeric:tabular-nums;pointer-events:none}
+    .wave-wrap{grid-column:2;grid-row:1;align-self:center;height:65px;position:relative;overflow:hidden;border:0;border-radius:0;background:#27232f;cursor:crosshair;touch-action:pan-y;user-select:none;margin:10px 0}
+    .track-card.music-track .wave-wrap{background:#247b4c}
+    .track-card.vocal-track .wave-wrap{background:#342b66}
+    .wave{width:100%;height:100%;display:block;margin:0;background:transparent;border-radius:0;pointer-events:none}
+    .wave-cursor{position:absolute;top:0;bottom:0;left:0;width:1px;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(10,9,18,.28);opacity:0;pointer-events:none;z-index:2}
+    .wave-hover-time{position:absolute;top:-1px;left:5px;padding:3px 6px;border-radius:6px;background:rgba(18,16,25,.86);color:#fff;font-size:9px;font-weight:800;opacity:0;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .wave-wrap.is-hovering .wave-cursor,.wave-wrap.is-hovering .wave-hover-time{opacity:1}
+    .track-meta{display:none}
+    .master-transport{display:flex;align-items:center;gap:16px;min-height:64px;padding:10px 16px;background:#17151d}
+    .master-play{width:88px;min-width:88px;height:42px;min-height:42px;border:0;border-radius:22px;padding:0 15px;color:#f9f8ff;background:#302b3b;box-shadow:none;font-size:12px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+    .master-play:hover{background:#3a3448;transform:none}
+    .master-play:focus-visible{outline:2px solid #a79cff;outline-offset:3px}
+    .play-symbol{font-size:14px;line-height:1}.play-label{font-size:11px}
+    .master-timeline{flex:1;min-width:90px}
+    .master-times{display:flex;justify-content:space-between;color:#aaa6b8;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;margin-bottom:4px}
+    .master-seek{display:block;width:100%;height:15px;margin:0;accent-color:#9b91ff;cursor:pointer}
+    .sync-chip{flex:0 0 auto;padding:7px 9px;border-radius:999px;background:#223b30;color:#78dba3;font-size:9px;font-weight:900;letter-spacing:.5px}
+    .audio-results .download-note{line-height:1.65;color:#9291a2}
+    @media(max-width:700px){
+      .track-card{grid-template-columns:158px minmax(0,1fr);padding-right:8px;min-height:82px}
+      .track-side{grid-template-columns:minmax(0,1fr) 77px;gap:3px;padding:9px 5px 9px 9px}
+      .track-top{padding:0;gap:8px}
+      .track-volume{padding:0;gap:2px}
+      .volume-fader{width:49px;flex-basis:49px}
+      .fader-rail{width:45px}
+      .wave-wrap{height:60px}
+      .master-transport{gap:10px;padding:9px 10px}
+      .master-play{width:75px;min-width:75px;padding:0 10px}
+      .sync-chip{display:none}
+    }
+    @media(max-width:420px){
+      .track-card{grid-template-columns:140px minmax(0,1fr);padding-right:6px}
+      .track-side{grid-template-columns:minmax(0,1fr) 73px;padding:8px 4px 8px 7px;gap:2px}
+      .track-top{padding:0}
+      .track-title{font-size:11px}
+      .track-volume{padding:0;gap:1px}
+      .volume-fader{width:45px;flex-basis:45px}
+      .fader-rail{width:41px}
+      .wave-wrap{height:54px}
+      .master-play{width:66px;min-width:66px;font-size:10px;gap:6px}
+    }
   </style>
 
-  <footer>Cutout AI runs in a modern browser. Results depend on the image and may need manual touch-up for very fine details, transparent objects or complex backgrounds.</footer>
+  <footer>Studio AI runs in a modern browser. Image and audio results depend on the source file and available device performance.</footer>
 
   <script type="module">
     const $ = (id) => document.getElementById(id);
@@ -615,24 +689,567 @@
   </script>
 
 <script type="module">
-const byId=id=>document.getElementById(id);
-function showPage(id){document.querySelectorAll('.tool-page').forEach(p=>p.hidden=true);byId(id).hidden=false;window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+(id==='homePage'?'home':id==='bgPage'?'background-remover':'mp3-isolator'));}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
-const audioInput=byId('audioInput'), audioDrop=byId('audioDrop'), audioChoose=byId('audioChoose');let audioFile=null,audioUrl=null,stemUrls=[];
-const fmt=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
-function audioErr(t){const e=byId('audioError');e.textContent=t;e.classList.add('visible');}
-function clearAudioErr(){const e=byId('audioError');e.textContent='';e.classList.remove('visible');}
-function resetAudio(){stemUrls.forEach(u=>URL.revokeObjectURL(u));stemUrls=[];if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;audioFile=null;byId('audioSelected').classList.remove('visible');audioDrop.classList.add('visible');byId('audioModeWrap').hidden=true;byId('audioResults').hidden=true;byId('audioProgress').hidden=true;clearAudioErr();audioInput.value='';}
-function pickAudio(f){if(!f)return;clearAudioErr();if(!f.type.startsWith('audio/')&&!/\.(mp3|wav|flac|m4a|ogg)$/i.test(f.name)){audioErr('Please choose an MP3, WAV, FLAC, M4A or OGG audio file.');return;}if(f.size>250*1024*1024){audioErr('This file is over 250 MB. Please choose a smaller audio file.');return;}resetAudio();audioFile=f;audioUrl=URL.createObjectURL(f);byId('audioName').textContent=f.name;byId('audioDetails').textContent=fmt(f.size)+' · '+(f.type||'Audio file');byId('audioSelected').classList.add('visible');audioDrop.classList.remove('visible');byId('audioModeWrap').hidden=false;}
-audioChoose.addEventListener('click',e=>{e.stopPropagation();audioInput.click()});audioDrop.addEventListener('click',()=>audioInput.click());audioDrop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();audioInput.click()}});audioInput.addEventListener('change',e=>pickAudio(e.target.files?.[0]));byId('audioRemove').addEventListener('click',resetAudio);
-['dragenter','dragover'].forEach(ev=>audioDrop.addEventListener(ev,e=>{e.preventDefault();audioDrop.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>audioDrop.addEventListener(ev,e=>{e.preventDefault();audioDrop.classList.remove('dragover')}));audioDrop.addEventListener('drop',e=>pickAudio(e.dataTransfer.files?.[0]));
-function drawWave(canvas,buffer){const c=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.clearRect(0,0,w,h);const data=buffer.getChannelData(0),step=Math.max(1,Math.floor(data.length/w));c.fillStyle='#7568ff';for(let x=0;x<w;x++){let max=0;for(let j=0;j<step;j++)max=Math.max(max,Math.abs(data[x*step+j]||0));const bar=Math.max(2,max*h*.82);c.fillRect(x,h/2-bar/2,Math.max(1,devicePixelRatio),bar)}}
-function wavBlob(buffer){const channels=buffer.numberOfChannels,rate=buffer.sampleRate,length=buffer.length*channels*2+44,ab=new ArrayBuffer(length),v=new DataView(ab);let o=0;const str=s=>{for(let i=0;i<s.length;i++)v.setUint8(o++,s.charCodeAt(i))};str('RIFF');v.setUint32(o,length-8,true);o+=4;str('WAVE');str('fmt ');v.setUint32(o,16,true);o+=4;v.setUint16(o,1,true);o+=2;v.setUint16(o,channels,true);o+=2;v.setUint32(o,rate,true);o+=4;v.setUint32(o,rate*channels*2,true);o+=4;v.setUint16(o,channels*2,true);o+=2;v.setUint16(o,16,true);o+=2;str('data');v.setUint32(o,length-o-4,true);o+=4;const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));for(let i=0;i<buffer.length;i++)for(let ch=0;ch<channels;ch++){let x=Math.max(-1,Math.min(1,data[ch][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}
-byId('audioIsolate').addEventListener('click',async()=>{if(!audioFile)return;clearAudioErr();if(document.querySelector('input[name="audioMode"]:checked').value==='four'){audioErr('Four-stem mode is not available in this single-file version yet. It needs the larger HTDemucs model and its dedicated ONNX inference runtime. The two-stem AI mode is ready to use.');return;}const btn=byId('audioIsolate'),panel=byId('audioProgress'),fill=byId('audioProgressFill'),pct=byId('audioProgressPct'),label=byId('audioProgressLabel'),hint=byId('audioProgressHint');btn.disabled=true;panel.hidden=false;byId('audioResults').hidden=true;const prog=(n,t,h)=>{fill.style.width=n+'%';pct.textContent=n+'%';label.textContent=t;if(h)hint.textContent=h};
-try{prog(5,'Loading audio AI engine…','The first run downloads and caches the separation model. Keep this tab open.');const lib=await import('https://esm.sh/web-audio-separation@0.1.0?bundle');if(!lib.createSeparator)throw new Error('Audio AI library did not initialize.');prog(18,'Preparing vocal separation model…');const sep=lib.createSeparator('UVR_MDXNET_KARA_2',{mdx:{executionProviders:['webgpu','wasm']}});await sep.loadModel();prog(55,'AI is separating vocals and music…','Processing time depends on song length and your device.');const urls=await sep.separate(audioUrl);if(!urls||urls.length<2)throw new Error('The AI did not return both separated tracks.');prog(82,'Preparing audio previews…');const names=urls.length===2?['Instrumental / Music','Vocals']:urls.map((_,i)=>'Separated track '+(i+1));const list=byId('trackList');list.innerHTML='';for(let i=0;i<urls.length;i++){let url=urls[i];stemUrls.push(url);const res=await fetch(url);const blob=await res.blob();const card=document.createElement('div');card.className='track-card';const top=document.createElement('div');top.className='track-top';const title=document.createElement('span');title.className='track-title';title.textContent=names[i];const a=document.createElement('a');a.className='track-download';a.href=URL.createObjectURL(blob);a.download=(audioFile.name.replace(/\.[^.]+$/,'')+'-'+names[i].toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.wav');a.textContent='↓ Download WAV';top.append(title,a);const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=a.href;const canvas=document.createElement('canvas');canvas.className='wave';const meta=document.createElement('div');meta.className='track-meta';meta.textContent='AI-separated audio · '+fmt(blob.size);card.append(top,player,canvas,meta);list.append(card);try{const ctx=new AudioContext();const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());drawWave(canvas,decoded);await ctx.close()}catch(e){canvas.style.display='none'}}prog(100,'Separation complete!','Listen to each stem, seek through the track, or download the WAV files.');byId('audioResults').hidden=false;byId('audioResults').scrollIntoView({behavior:'smooth',block:'start'});
-}catch(err){console.error(err);audioErr('Audio separation failed: '+(err?.message||String(err))+' Try Chrome or Edge, check your internet connection, and use a shorter track if your device runs low on memory.');}finally{btn.disabled=false;}});
-window.addEventListener('beforeunload',()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);stemUrls.forEach(u=>URL.revokeObjectURL(u))});
-if(location.hash==='#mp3-isolator')showPage('audioPage');else if(location.hash==='#background-remover')showPage('bgPage');else showPage('homePage');
+const byId = id => document.getElementById(id);
+
+function showPage(id) {
+  document.querySelectorAll('.tool-page').forEach(page => page.hidden = true);
+  byId(id).hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#' + (id === 'homePage' ? 'home' : id === 'bgPage' ? 'background-remover' : 'mp3-isolator'));
+}
+document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.go)));
+
+const audioInput = byId('audioInput');
+const audioDrop = byId('audioDrop');
+const audioChoose = byId('audioChoose');
+let audioFile = null;
+let audioUrl = null;
+let stemUrls = [];
+let outputUrls = [];
+let audioContext = null;
+let decodedTracks = [];
+let sourceNodes = [];
+let gainNodes = [];
+let isPlaying = false;
+let playStartAt = 0;
+let playStartOffset = 0;
+let pausedAt = 0;
+let fullDuration = 0;
+let rafId = 0;
+let dragSeek = null;
+let hoverFraction = null;
+let animationLastUpdate = 0;
+
+const fmt = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+const timeFmt = value => {
+  const seconds = Math.max(0, Math.floor(value || 0));
+  return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+};
+function audioErr(message) {
+  const box = byId('audioError');
+  box.textContent = message;
+  box.classList.add('visible');
+}
+function clearAudioErr() {
+  const box = byId('audioError');
+  box.textContent = '';
+  box.classList.remove('visible');
+}
+function setAudioProgress(percent, title, hint) {
+  const safe = Math.max(0, Math.min(100, Math.round(percent)));
+  byId('audioProgressFill').style.width = safe + '%';
+  byId('audioProgressPct').textContent = safe + '%';
+  byId('audioProgressLabel').textContent = title;
+  if (hint) byId('audioProgressHint').textContent = hint;
+}
+function currentPosition() {
+  if (!isPlaying || !audioContext) return pausedAt;
+  const now = audioContext.currentTime;
+  if (now < playStartAt) return playStartOffset;
+  return Math.min(fullDuration, playStartOffset + now - playStartAt);
+}
+function updateCursors(fraction, show = true) {
+  const percent = Math.max(0, Math.min(1, fraction)) * 100;
+  const time = timeFmt(percent / 100 * fullDuration);
+  document.querySelectorAll('.wave-wrap').forEach(wrap => {
+    const cursor = wrap.querySelector('.wave-cursor');
+    const tip = wrap.querySelector('.wave-hover-time');
+    if (cursor) cursor.style.left = percent + '%';
+    if (tip) {
+      tip.textContent = time;
+      tip.style.left = Math.max(1, Math.min(90, percent)) + '%';
+    }
+    wrap.classList.toggle('is-hovering', Boolean(show));
+  });
+}
+function updateTransport() {
+  const position = currentPosition();
+  byId('masterCurrent').textContent = timeFmt(position);
+  byId('masterDuration').textContent = timeFmt(fullDuration);
+  byId('masterSeek').value = String(fullDuration ? Math.round(position / fullDuration * 1000) : 0);
+  if (fullDuration && hoverFraction === null) {
+    updateCursors(position / fullDuration, isPlaying);
+    document.querySelectorAll('.wave-hover-time').forEach(tip => { tip.textContent = timeFmt(position); });
+  }
+}
+function stopSources() {
+  for (const source of sourceNodes) {
+    try { source.stop(); } catch (_) {}
+    try { source.disconnect(); } catch (_) {}
+  }
+  sourceNodes = [];
+}
+function stopPlayback(preservePosition = true) {
+  if (preservePosition && isPlaying) pausedAt = currentPosition();
+  isPlaying = false;
+  cancelAnimationFrame(rafId);
+  stopSources();
+  byId('masterPlay').innerHTML = '<span class="play-symbol">▶</span><span class="play-label">Play</span>';
+  byId('masterPlay').setAttribute('aria-label', 'Play both tracks');
+  updateTransport();
+}
+async function startPlayback(offset = pausedAt) {
+  if (!decodedTracks.length) return;
+  if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  await audioContext.resume();
+  const safeOffset = Math.max(0, Math.min(fullDuration, offset));
+  if (safeOffset >= fullDuration - 0.025) offset = 0;
+  else offset = safeOffset;
+  stopSources();
+  gainNodes.forEach(node => { try { node.disconnect(); } catch (_) {} });
+  gainNodes = decodedTracks.map(track => {
+    const gain = audioContext.createGain();
+    gain.gain.value = track.volume;
+    gain.connect(audioContext.destination);
+    return gain;
+  });
+  const commonStart = audioContext.currentTime + 0.045;
+  sourceNodes = decodedTracks.map((track, index) => {
+    const source = audioContext.createBufferSource();
+    source.buffer = track.buffer;
+    source.connect(gainNodes[index]);
+    if (offset < track.buffer.duration) source.start(commonStart, offset);
+    return source;
+  });
+  playStartAt = commonStart;
+  playStartOffset = offset;
+  pausedAt = offset;
+  isPlaying = true;
+  byId('masterPlay').innerHTML = '<span class="play-symbol">Ⅱ</span><span class="play-label">Pause</span>';
+  byId('masterPlay').setAttribute('aria-label', 'Pause both tracks');
+  cancelAnimationFrame(rafId);
+  animatePlayback();
+}
+function animatePlayback(timestamp = 0) {
+  if (!isPlaying) return;
+  // Keep canvas/UI updates smooth without doing unnecessary work every frame.
+  if (timestamp - animationLastUpdate > 25) {
+    pausedAt = currentPosition();
+    updateTransport();
+    animationLastUpdate = timestamp;
+  }
+  if (currentPosition() >= fullDuration - 0.01) {
+    stopPlayback(false);
+    pausedAt = 0;
+    updateTransport();
+    return;
+  }
+  rafId = requestAnimationFrame(animatePlayback);
+}
+async function togglePlayback() {
+  if (!decodedTracks.length) return;
+  if (isPlaying) stopPlayback(true);
+  else await startPlayback(pausedAt);
+}
+async function seekAndPlay(seconds) {
+  const position = Math.max(0, Math.min(fullDuration, seconds));
+  if (isPlaying) stopPlayback(false);
+  pausedAt = position;
+  // Clear hover preview so the shared playhead follows playback after seeking.
+  hoverFraction = null;
+  updateCursors(fullDuration ? position / fullDuration : 0, true);
+  updateTransport();
+  await startPlayback(position);
+}
+
+byId('masterPlay').addEventListener('click', () => {
+  togglePlayback().catch(error => {
+    console.error(error);
+    audioErr('Playback could not start. Try refreshing the page and using the latest Chrome or Edge.');
+  });
+});
+let masterSeekWasPlaying = false;
+const beginMasterSeek = () => {
+  masterSeekWasPlaying = isPlaying;
+  if (isPlaying) stopPlayback(true);
+};
+byId('masterSeek').addEventListener('pointerdown', beginMasterSeek);
+byId('masterSeek').addEventListener('keydown', beginMasterSeek);
+byId('masterSeek').addEventListener('input', () => {
+  const target = Number(byId('masterSeek').value) / 1000 * fullDuration;
+  pausedAt = target;
+  updateCursors(fullDuration ? target / fullDuration : 0, true);
+  byId('masterCurrent').textContent = timeFmt(target);
+});
+byId('masterSeek').addEventListener('change', () => {
+  const target = Number(byId('masterSeek').value) / 1000 * fullDuration;
+  pausedAt = target;
+  updateTransport();
+  if (masterSeekWasPlaying) startPlayback(target).catch(console.error);
+  masterSeekWasPlaying = false;
+});
+
+function setFader(trackIndex, fraction) {
+  const level = Math.max(0, Math.min(1.5, fraction));
+  const track = decodedTracks[trackIndex];
+  if (!track) return;
+  track.volume = level;
+  const fader = document.querySelector(`[data-fader="${trackIndex}"]`);
+  if (fader) {
+    const normalized = level / 1.5 * 100;
+    fader.querySelector('.fader-fill').style.width = normalized + '%';
+    fader.querySelector('.fader-knob').style.left = normalized + '%';
+    fader.setAttribute('aria-valuenow', String(Math.round(level * 100)));
+    fader.setAttribute('aria-valuetext', Math.round(level * 100) + ' percent');
+    fader.parentElement.querySelector('.volume-readout').textContent = Math.round(level * 100) + '%';
+  }
+  if (gainNodes[trackIndex] && audioContext) {
+    gainNodes[trackIndex].gain.setTargetAtTime(level, audioContext.currentTime, 0.012);
+  }
+}
+function attachFader(fader, trackIndex) {
+  const fractionFromEvent = event => {
+    const rect = fader.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  };
+  const apply = event => setFader(trackIndex, fractionFromEvent(event) * 1.5);
+  fader.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    fader.setPointerCapture?.(event.pointerId);
+    apply(event);
+  });
+  fader.addEventListener('pointermove', event => {
+    if (event.buttons || event.pressure > 0) apply(event);
+  });
+  fader.addEventListener('keydown', event => {
+    let next = decodedTracks[trackIndex]?.volume ?? 1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next += 0.05;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next -= 0.05;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = 1.5;
+    else return;
+    event.preventDefault();
+    setFader(trackIndex, next);
+  });
+}
+function drawWave(canvas, buffer) {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const width = Math.max(260, Math.floor(canvas.getBoundingClientRect().width));
+  const height = Math.max(60, Math.floor(canvas.getBoundingClientRect().height));
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
+  const bars = Math.max(80, Math.floor(width / 2.5));
+  const samplesPerBar = Math.max(1, Math.floor(buffer.length / bars));
+  const peaks = new Float32Array(bars);
+  let peakMax = 0;
+  for (let x = 0; x < bars; x++) {
+    const start = x * samplesPerBar;
+    const end = Math.min(buffer.length, start + samplesPerBar);
+    let peak = 0;
+    for (let i = start; i < end; i += 2) {
+      for (const channel of channels) peak = Math.max(peak, Math.abs(channel[i] || 0));
+    }
+    peaks[x] = peak;
+    peakMax = Math.max(peakMax, peak);
+  }
+  const scale = peakMax > 0 ? 0.9 / peakMax : 1;
+  const center = height / 2;
+  const step = width / bars;
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  if (canvas.dataset.trackType === 'music') {
+    gradient.addColorStop(0, '#52f19a');
+    gradient.addColorStop(1, '#20c96f');
+  } else {
+    gradient.addColorStop(0, '#a394ff');
+    gradient.addColorStop(1, '#7764e8');
+  }
+  ctx.fillStyle = gradient;
+  for (let x = 0; x < bars; x++) {
+    const amplitude = peaks[x] * scale;
+    const barHeight = Math.max(2.5, amplitude * (height * 0.82));
+    ctx.fillRect(x * step, center - barHeight / 2, Math.max(1.1, step * 0.58), barHeight);
+  }
+}
+function makeTrackCard(track, index, baseName) {
+  const card = document.createElement('article');
+  card.className = `track-card ${track.kind}-track`;
+
+  const side = document.createElement('div');
+  side.className = 'track-side';
+
+  const top = document.createElement('div');
+  top.className = 'track-top';
+  const title = document.createElement('span');
+  title.className = 'track-title';
+  title.textContent = track.name;
+  const download = document.createElement('a');
+  download.className = 'track-download';
+  download.href = track.downloadUrl;
+  download.download = `${baseName}-${track.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  download.textContent = '↓ Save WAV';
+  top.append(title, download);
+
+  const volume = document.createElement('div');
+  volume.className = 'track-volume';
+  const fader = document.createElement('div');
+  fader.className = 'volume-fader';
+  fader.dataset.fader = String(index);
+  fader.setAttribute('role', 'slider');
+  fader.setAttribute('tabindex', '0');
+  fader.setAttribute('aria-label', `${track.name} volume`);
+  fader.setAttribute('aria-valuemin', '0');
+  fader.setAttribute('aria-valuemax', '150');
+  fader.setAttribute('aria-valuenow', '100');
+  fader.innerHTML = '<div class="fader-rail"><div class="fader-fill" style="width:66.6667%"></div><div class="fader-knob" style="left:66.6667%"></div></div>';
+  const readout = document.createElement('span');
+  readout.className = 'volume-readout';
+  readout.textContent = '100%';
+  volume.append(fader, readout);
+  side.append(top, volume);
+
+  const main = document.createElement('div');
+  main.className = 'track-main';
+  const waveWrap = document.createElement('div');
+  waveWrap.className = 'wave-wrap';
+  waveWrap.setAttribute('role', 'slider');
+  waveWrap.setAttribute('tabindex', '0');
+  waveWrap.setAttribute('aria-label', `${track.name} waveform. Hover to move the shared playhead; click to play both tracks from that position.`);
+  waveWrap.setAttribute('aria-valuemin', '0');
+  waveWrap.setAttribute('aria-valuemax', String(Math.round(fullDuration)));
+  waveWrap.setAttribute('aria-valuenow', '0');
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'wave';
+  canvas.dataset.trackType = track.kind;
+  const cursor = document.createElement('div');
+  cursor.className = 'wave-cursor';
+  const timeTip = document.createElement('div');
+  timeTip.className = 'wave-hover-time';
+  waveWrap.append(canvas, cursor, timeTip);
+
+  const seekFraction = event => {
+    const rect = waveWrap.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  };
+  const showPosition = event => {
+    const fraction = seekFraction(event);
+    hoverFraction = fraction;
+    updateCursors(fraction, true);
+    document.querySelectorAll('.wave-wrap').forEach(wrap => {
+      wrap.setAttribute('aria-valuenow', String(Math.round(fraction * fullDuration)));
+    });
+  };
+  waveWrap.addEventListener('pointermove', event => {
+    showPosition(event);
+    if (event.buttons === 1 && waveWrap.dataset.scrubbing === '1') {
+      pausedAt = seekFraction(event) * fullDuration;
+      updateTransport();
+    }
+  });
+  waveWrap.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    waveWrap.setPointerCapture?.(event.pointerId);
+    waveWrap.dataset.scrubbing = '1';
+    const fraction = seekFraction(event);
+    hoverFraction = fraction;
+    pausedAt = fraction * fullDuration;
+    if (isPlaying) stopPlayback(false);
+    updateCursors(fraction, true);
+    updateTransport();
+  });
+  waveWrap.addEventListener('pointerup', event => {
+    if (waveWrap.dataset.scrubbing !== '1') return;
+    delete waveWrap.dataset.scrubbing;
+    const target = seekFraction(event) * fullDuration;
+    seekAndPlay(target).catch(error => {
+      console.error(error);
+      audioErr('Could not seek the synchronized tracks. Please try again.');
+    });
+  });
+  waveWrap.addEventListener('pointercancel', () => { delete waveWrap.dataset.scrubbing; });
+  waveWrap.addEventListener('pointerleave', () => {
+    if (hoverFraction !== null && !document.querySelector('.wave-wrap[data-scrubbing="1"]')) {
+      hoverFraction = null;
+      updateCursors(fullDuration ? currentPosition() / fullDuration : 0, isPlaying);
+    }
+  });
+  waveWrap.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const step = event.shiftKey ? 10 : 2;
+      seekAndPlay(pausedAt + (event.key === 'ArrowRight' ? step : -step)).catch(console.error);
+    } else if (event.key === 'Home') {
+      event.preventDefault(); seekAndPlay(0).catch(console.error);
+    } else if (event.key === 'End') {
+      event.preventDefault(); seekAndPlay(fullDuration).catch(console.error);
+    }
+  });
+
+  const meta = document.createElement('div');
+  meta.className = 'track-meta';
+  meta.textContent = `${track.buffer.sampleRate.toLocaleString()} Hz · ${track.buffer.numberOfChannels} channel(s) · ${fmt(track.blob.size)} WAV`;
+  main.append(waveWrap, meta);
+  card.append(side, main);
+  attachFader(fader, index);
+  drawWave(canvas, track.buffer);
+  return card;
+}
+function clearPlaybackResources() {
+  stopPlayback(false);
+  decodedTracks = [];
+  gainNodes = [];
+  pausedAt = 0;
+  fullDuration = 0;
+  if (audioContext) {
+    audioContext.close().catch(() => {});
+    audioContext = null;
+  }
+  byId('trackList').innerHTML = '';
+  byId('masterCurrent').textContent = '00:00';
+  byId('masterDuration').textContent = '00:00';
+  byId('masterSeek').value = '0';
+}
+function resetAudio() {
+  clearPlaybackResources();
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  outputUrls.forEach(url => URL.revokeObjectURL(url));
+  stemUrls = [];
+  outputUrls = [];
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = null;
+  audioFile = null;
+  byId('audioSelected').classList.remove('visible');
+  audioDrop.classList.add('visible');
+  byId('audioModeWrap').hidden = true;
+  byId('audioResults').hidden = true;
+  byId('audioProgress').hidden = true;
+  clearAudioErr();
+  audioInput.value = '';
+}
+function pickAudio(file) {
+  if (!file) return;
+  clearAudioErr();
+  if (!file.type.startsWith('audio/') && !/\.(mp3|wav|flac|m4a|ogg)$/i.test(file.name)) {
+    audioErr('Please choose an MP3, WAV, FLAC, M4A or OGG audio file.'); return;
+  }
+  if (file.size > 250 * 1024 * 1024) {
+    audioErr('This file is over 250 MB. Please choose a smaller audio file.'); return;
+  }
+  resetAudio();
+  audioFile = file;
+  audioUrl = URL.createObjectURL(file);
+  byId('audioName').textContent = file.name;
+  byId('audioDetails').textContent = fmt(file.size) + ' · ' + (file.type || 'Audio file');
+  byId('audioSelected').classList.add('visible');
+  audioDrop.classList.remove('visible');
+  byId('audioModeWrap').hidden = false;
+}
+audioChoose.addEventListener('click', event => { event.stopPropagation(); audioInput.click(); });
+audioDrop.addEventListener('click', () => audioInput.click());
+audioDrop.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); audioInput.click(); }
+});
+audioInput.addEventListener('change', event => pickAudio(event.target.files?.[0]));
+byId('audioRemove').addEventListener('click', resetAudio);
+['dragenter', 'dragover'].forEach(type => audioDrop.addEventListener(type, event => { event.preventDefault(); audioDrop.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach(type => audioDrop.addEventListener(type, event => { event.preventDefault(); audioDrop.classList.remove('dragover'); }));
+audioDrop.addEventListener('drop', event => pickAudio(event.dataTransfer.files?.[0]));
+
+byId('audioIsolate').addEventListener('click', async () => {
+  if (!audioFile) return;
+  clearAudioErr();
+  if (document.querySelector('input[name="audioMode"]:checked')?.value === 'four') {
+    audioErr('Four-stem mode is not enabled in this build. The current browser AI engine provides two-stem vocals/instrumental separation.');
+    return;
+  }
+  const button = byId('audioIsolate');
+  button.disabled = true;
+  byId('audioProgress').hidden = false;
+  byId('audioResults').hidden = true;
+  clearPlaybackResources();
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  outputUrls.forEach(url => URL.revokeObjectURL(url));
+  stemUrls = [];
+  outputUrls = [];
+  const started = performance.now();
+  try {
+    setAudioProgress(5, 'Loading audio AI engine…', 'The first run downloads and caches the separation model. Keep this tab open.');
+    const lib = await import('https://esm.sh/web-audio-separation@0.1.0?bundle');
+    if (!lib.createSeparator) throw new Error('Audio AI library did not initialize.');
+    setAudioProgress(18, 'Preparing vocal separation model…', 'Loading the existing KARA-2 AI model.');
+    const separator = lib.createSeparator('UVR_MDXNET_KARA_2', { mdx: { executionProviders: ['webgpu', 'wasm'] } });
+    await separator.loadModel();
+    setAudioProgress(55, 'AI is separating vocals and music…', 'Processing time depends on song length and your device.');
+    const urls = await separator.separate(audioUrl);
+    if (!urls || urls.length < 2) throw new Error('The AI did not return both separated tracks.');
+    stemUrls.push(...urls);
+    setAudioProgress(83, 'Preparing synchronized waveforms…', 'Decoding both stems and creating their shared playback controls.');
+
+    // UVR_MDXNET_KARA_2 declares Instrumental as its primary stem.
+    // This separator returns the model's primary stem first, then the residual.
+    // Therefore URL 0 is MUSIC/INSTRUMENTAL and URL 1 is VOCAL.
+    const outputNames = urls.length === 2
+      ? ['Music', 'Vocal']
+      : urls.map((_, index) => `Separated track ${index + 1}`);
+
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const baseName = (audioFile.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'audio');
+    decodedTracks = [];
+    for (let index = 0; index < urls.length; index++) {
+      const response = await fetch(urls[index]);
+      if (!response.ok) throw new Error(`Could not read separated output ${index + 1}.`);
+      const blob = await response.blob();
+      const buffer = await audioContext.decodeAudioData(await blob.arrayBuffer());
+      const downloadUrl = URL.createObjectURL(blob);
+      outputUrls.push(downloadUrl);
+      const kind = index === 0 ? 'music' : 'vocal';
+      decodedTracks.push({ name: outputNames[index], kind, blob, buffer, downloadUrl, volume: 1 });
+    }
+    fullDuration = Math.max(...decodedTracks.map(track => track.buffer.duration));
+    pausedAt = 0;
+    const list = byId('trackList');
+    list.innerHTML = '';
+    decodedTracks.forEach((track, index) => list.appendChild(makeTrackCard(track, index, baseName)));
+
+    byId('audioResults').hidden = false;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // Repaint after the results container has a real, visible width.
+    document.querySelectorAll('.track-card canvas.wave').forEach((canvas, index) => {
+      if (decodedTracks[index]) drawWave(canvas, decodedTracks[index].buffer);
+    });
+    updateTransport();
+    setAudioProgress(100, 'Separation complete!', `Ready in ${((performance.now() - started) / 1000).toFixed(1)} seconds. One shared Play/Pause control runs both stems in sync.`);
+    byId('audioResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (error) {
+    console.error('Audio separation failed:', error);
+    audioErr('Audio separation failed: ' + (error?.message || String(error)) + ' Try Chrome or Edge, check your internet connection, and use a shorter track if your device runs low on memory.');
+    byId('audioProgress').hidden = true;
+    clearPlaybackResources();
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Space toggles the single synchronized player, except while typing or using controls.
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.repeat || byId('audioResults').hidden || !decodedTracks.length) return;
+  const target = event.target;
+  const tag = target?.tagName?.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a' || target?.isContentEditable || target?.closest?.('.volume-fader')) return;
+  event.preventDefault();
+  togglePlayback().catch(error => { console.error(error); audioErr('Playback could not start.'); });
+});
+window.addEventListener('resize', () => {
+  if (byId('audioResults').hidden || !decodedTracks.length) return;
+  document.querySelectorAll('.track-card canvas.wave').forEach((canvas, index) => {
+    if (decodedTracks[index]) drawWave(canvas, decodedTracks[index].buffer);
+  });
+});
+window.addEventListener('beforeunload', () => {
+  stopPlayback(false);
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  stemUrls.forEach(url => URL.revokeObjectURL(url));
+  outputUrls.forEach(url => URL.revokeObjectURL(url));
+});
+
+if (location.hash === '#mp3-isolator') showPage('audioPage');
+else if (location.hash === '#background-remover') showPage('bgPage');
+else showPage('homePage');
 </script>
 
   <style>
